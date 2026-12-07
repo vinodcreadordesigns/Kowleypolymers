@@ -46,41 +46,65 @@ export default function Navbar() {
   const [dd, setDd] = useState(false)
   const [info, setInfo] = useState(false)
 
+  // page change par sab band
   useEffect(() => {
     setOpen(false)
     setDd(false)
     setInfo(false)
   }, [pathname])
 
-  // info panel: scroll lock + Esc to close
+  // mobile menu ya info panel khula ho: scroll lock + Esc se band
   useEffect(() => {
-    if (!info) return
+    if (!info && !open) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKey = (e) => e.key === 'Escape' && setInfo(false)
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setInfo(false)
+        setOpen(false)
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = prev
       window.removeEventListener('keydown', onKey)
     }
-  }, [info])
+  }, [info, open])
+
+  // laptop/desktop size par aate hi mobile menu band
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e) => e.matches && setOpen(false)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   const link = ({ isActive }) =>
-    `py-2 text-sm font-bold uppercase tracking-wide transition ${
+    `whitespace-nowrap py-2 text-[13px] font-bold uppercase tracking-wide transition xl:text-sm ${
       isActive ? 'text-ember' : 'text-navy hover:text-ember'
     }`
 
   const items = NAV.filter((n) => n.label !== 'Contact Us')
 
+  // mobile menu items (dropdown wale group ka label NAV se hi aayega)
+  const mobileItems = NAV.flatMap((n) =>
+    n.children
+      ? [
+          { label: n.label, to: null },
+          ...n.children.map((c) => ({ ...c, sub: true })),
+        ]
+      : [n]
+  )
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-white shadow-lg shadow-navy/10">
-      {/* 2 columns: left = logo (dono rows ki height), right = TopBar + nav */}
+      {/* 2 columns: left = logo, right = TopBar + nav */}
       <div className="grid grid-cols-[auto_1fr]">
-        {/* Logo (white block) */}
+        {/* Logo */}
         <Link
           to="/"
           aria-label="Kowley Polymers home"
-          className={`row-span-2 flex items-center bg-white px-4 transition-all md:px-8 ${
+          className={`row-span-2 flex items-center bg-white px-3 transition-all sm:px-4 md:px-6 xl:px-8 ${
             scrolled ? 'py-1' : 'py-2'
           }`}
         >
@@ -90,18 +114,23 @@ export default function Navbar() {
             width="160"
             height="150"
             className={`w-auto transition-all ${
-              scrolled ? 'h-16 md:h-20' : 'h-20 md:h-32'
+              scrolled
+                ? 'h-12 sm:h-14 md:h-16 xl:h-20'
+                : 'h-14 sm:h-16 md:h-20 lg:h-24 xl:h-28 2xl:h-32'
             }`}
           />
         </Link>
 
-        {/* Top dark bar (hidden on scroll) */}
-        <div>{!scrolled && <TopBar />}</div>
+        {/* Top dark bar: mobile par hidden, scroll par bhi hidden */}
+        <div className="hidden md:block">{!scrolled && <TopBar />}</div>
 
         {/* Main white row */}
-        <div className="flex items-center justify-between gap-6 pl-2 pr-4 lg:pl-10 lg:pr-8">
-          {/* Desktop nav */}
-          <nav className="hidden items-center gap-9 lg:flex" aria-label="Main">
+        <div className="flex items-center justify-between gap-4 pl-2 pr-3 sm:pr-4 lg:gap-6 lg:pl-6 lg:pr-5 xl:pl-10 xl:pr-8">
+          {/* Desktop nav (lg se upar) */}
+          <nav
+            className="hidden items-center gap-5 lg:flex xl:gap-8 2xl:gap-9"
+            aria-label="Main"
+          >
             {items.map((n) =>
               n.children ? (
                 <div
@@ -111,7 +140,7 @@ export default function Navbar() {
                   onMouseLeave={() => setDd(false)}
                 >
                   <button
-                    className={`flex items-center gap-1.5 py-2 text-sm font-bold uppercase tracking-wide transition ${
+                    className={`flex items-center gap-1.5 whitespace-nowrap py-2 text-[13px] font-bold uppercase tracking-wide transition xl:text-sm ${
                       pathname.startsWith('/about')
                         ? 'text-ember'
                         : 'text-navy hover:text-ember'
@@ -165,12 +194,12 @@ export default function Navbar() {
             </NavLink>
           </nav>
 
-          {/* Right: call block + CTA + info icon (desktop) */}
-          <div className="ml-auto hidden items-center gap-8 lg:flex">
+          {/* Right: call block (sirf bade desktop) + CTA + info icon */}
+          <div className="ml-auto hidden items-center gap-4 lg:flex xl:gap-6 2xl:gap-8">
             {SITE.phone && (
               <a
                 href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
-                className="hidden items-center gap-3 xl:flex"
+                className="hidden items-center gap-3 2xl:flex"
               >
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-ember text-white">
                   <Phone size={20} />
@@ -186,21 +215,20 @@ export default function Navbar() {
               </a>
             )}
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 xl:gap-3">
               <Link
                 to="/contact"
-                className="btn btn-primary inline-flex items-center gap-2 !bg-navy py-3.5 font-bold hover:!bg-ember"
+                className="btn btn-primary inline-flex items-center gap-2 whitespace-nowrap !bg-navy !px-4 py-3 text-[13px] font-bold hover:!bg-ember xl:!px-6 xl:py-3.5 xl:text-sm"
               >
                 Get a quote <ArrowUpRight size={16} />
               </Link>
 
-              {/* Info panel icon */}
               <button
                 type="button"
                 aria-label="Open company info"
                 aria-expanded={info}
                 onClick={() => setInfo(true)}
-                className="group grid h-12 w-12 place-items-center bg-ember text-white transition hover:bg-navy"
+                className="group grid h-11 w-11 shrink-0 place-items-center bg-ember text-white transition hover:bg-navy xl:h-12 xl:w-12"
               >
                 <AlignRight
                   size={22}
@@ -210,7 +238,7 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Mobile toggle + info icon */}
+          {/* Mobile + tablet: info icon + menu toggle */}
           <div className="ml-auto flex items-center gap-2 lg:hidden">
             <button
               type="button"
@@ -227,6 +255,7 @@ export default function Navbar() {
               className="grid h-11 w-11 place-items-center bg-ember text-white"
               aria-label="Toggle menu"
               aria-expanded={open}
+              aria-controls="mobile-menu"
               onClick={() => setOpen(!open)}
             >
               {open ? <X /> : <Menu />}
@@ -235,31 +264,25 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile / tablet menu */}
       <AnimatePresence>
         {open && (
           <motion.div
+            id="mobile-menu"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-navy/10 bg-navy lg:hidden"
+            className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-navy/10 bg-navy lg:hidden"
           >
-            <ul className="wrap py-4">
-              {NAV.flatMap((n) =>
-                n.children
-                  ? [
-                      { label: 'About', to: null },
-                      ...n.children.map((c) => ({ ...c, sub: true })),
-                    ]
-                  : [n]
-              ).map((n, i) =>
+            <ul className="wrap px-4 py-3 sm:px-6">
+              {mobileItems.map((n, i) =>
                 n.to ? (
                   <li key={i}>
                     <NavLink
                       to={n.to}
                       end={n.to === '/'}
                       className={({ isActive }) =>
-                        `block border-b border-white/10 py-3 font-bold uppercase ${
+                        `block border-b border-white/10 py-3.5 font-bold uppercase ${
                           n.sub ? 'pl-5 text-sm' : ''
                         } ${isActive ? 'text-ember' : 'text-white'}`
                       }
@@ -270,13 +293,31 @@ export default function Navbar() {
                 ) : (
                   <li
                     key={i}
-                    className="pt-3 text-xs font-bold uppercase text-white/50"
+                    className="pt-4 text-xs font-bold uppercase text-white/50"
                   >
                     {n.label}
                   </li>
                 )
               )}
             </ul>
+
+            {/* Mobile menu ke neeche quick actions */}
+            <div className="wrap flex flex-col gap-3 px-4 pb-5 pt-2 sm:flex-row sm:px-6">
+              {SITE.phone && (
+                <a
+                  href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
+                  className="flex flex-1 items-center justify-center gap-2 border border-white/30 py-3 font-bold text-white"
+                >
+                  <Phone size={16} /> Call us
+                </a>
+              )}
+              <Link
+                to="/contact"
+                className="btn btn-primary flex flex-1 items-center justify-center gap-2 font-bold"
+              >
+                Get a quote <ArrowUpRight size={16} />
+              </Link>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -296,7 +337,7 @@ export default function Navbar() {
               className="fixed inset-0 z-[60] bg-navy/60 backdrop-blur-sm"
             />
 
-            {/* Panel: mobile full, tablet 75%, desktop 50% */}
+            {/* Panel: mobile full width, bade screen par max 640px */}
             <motion.aside
               key="panel"
               role="dialog"
@@ -306,14 +347,14 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-              className="fixed right-0 top-0 z-[70] flex h-full w-full flex-col overflow-y-auto bg-white shadow-2xl md:w-3/4 lg:w-1/2"
+              className="fixed right-0 top-0 z-[70] flex h-[100dvh] w-full max-w-[640px] flex-col bg-white shadow-2xl"
             >
-              {/* Header */}
-              <div className="flex items-center justify-between gap-4 border-b border-navy/10 p-5 sm:p-8">
+              {/* Header (fixed) */}
+              <div className="flex shrink-0 items-center justify-between gap-4 border-b border-navy/10 p-4 sm:p-6 lg:p-8">
                 <img
                   src="/images/logo/logo.jpg"
                   alt="Kowley Polymers"
-                  className="h-12 w-auto sm:h-16"
+                  className="h-11 w-auto sm:h-14 lg:h-16"
                 />
                 <button
                   type="button"
@@ -325,16 +366,16 @@ export default function Navbar() {
                 </button>
               </div>
 
-              {/* Body: horizontal 2-column grid */}
+              {/* Body (sirf yahi scroll hoga) */}
               <motion.div
                 variants={listVar}
                 initial="hidden"
                 animate="show"
-                className="grid flex-1 content-start gap-8 p-5 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-10 sm:p-8"
+                className="grid flex-1 content-start gap-7 overflow-y-auto overscroll-contain p-4 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-9 sm:p-6 lg:p-8"
               >
                 {/* About (full width) */}
                 <motion.div variants={itemVar} className="sm:col-span-2">
-                  <h3 className="text-xl font-extrabold uppercase text-navy sm:text-2xl">
+                  <h3 className="text-lg font-extrabold uppercase text-navy sm:text-2xl">
                     Kowley Polymers Pvt. Ltd.
                   </h3>
                   <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/70">
@@ -345,7 +386,7 @@ export default function Navbar() {
                 </motion.div>
 
                 {/* Phones */}
-                <motion.div variants={itemVar}>
+                <motion.div variants={itemVar} className="min-w-0">
                   <p className="mb-4 text-xs font-bold uppercase tracking-widest text-ember">
                     Call us
                   </p>
@@ -369,7 +410,7 @@ export default function Navbar() {
                 </motion.div>
 
                 {/* Emails */}
-                <motion.div variants={itemVar}>
+                <motion.div variants={itemVar} className="min-w-0">
                   <p className="mb-4 text-xs font-bold uppercase tracking-widest text-ember">
                     Email us
                   </p>
@@ -383,7 +424,7 @@ export default function Navbar() {
                           <span className="grid h-10 w-10 shrink-0 place-items-center bg-mist text-ember transition group-hover:bg-ember group-hover:text-white">
                             <Mail size={18} />
                           </span>
-                          <span className="min-w-0 break-words text-sm font-semibold text-navy transition group-hover:text-ember sm:text-[15px]">
+                          <span className="min-w-0 break-all text-sm font-semibold text-navy transition group-hover:text-ember">
                             {m}
                           </span>
                         </a>
@@ -395,7 +436,7 @@ export default function Navbar() {
                 {/* Address (full width) */}
                 <motion.div
                   variants={itemVar}
-                  className="border-t border-navy/10 pt-8 sm:col-span-2"
+                  className="border-t border-navy/10 pt-7 sm:col-span-2 sm:pt-8"
                 >
                   <p className="mb-4 text-xs font-bold uppercase tracking-widest text-ember">
                     Visit us
@@ -411,8 +452,8 @@ export default function Navbar() {
                 </motion.div>
               </motion.div>
 
-              {/* Footer CTA: horizontal buttons */}
-              <div className="flex flex-col gap-3 border-t border-navy/10 p-5 sm:flex-row sm:p-8">
+              {/* Footer CTA (hamesha neeche dikhega) */}
+              <div className="flex shrink-0 flex-col gap-3 border-t border-navy/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:p-6 lg:p-8">
                 <a
                   href={MAP_URL}
                   target="_blank"
