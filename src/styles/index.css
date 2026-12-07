@@ -1,0 +1,18 @@
+@import './animations.css';
+@tailwind base; @tailwind components; @tailwind utilities;
+@layer base {
+  html { scroll-behavior:smooth; }
+  body { @apply font-sans text-ink bg-white antialiased overflow-x-hidden; font-weight:300; }
+  h1,h2,h3 { @apply text-navy tracking-tight; font-weight:800; line-height:1.05; }
+  :focus-visible { outline:2px solid #ED791E; outline-offset:3px; }
+}
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-5 md:px-8; }
+  .h-xl { @apply text-4xl sm:text-5xl lg:text-7xl; }
+  .h-lg { @apply text-3xl sm:text-4xl lg:text-5xl; }
+  .btn { @apply inline-flex items-center justify-center gap-2  px-6 py-3 text-sm font-bold transition duration-300 min-h-[44px]; }
+  .btn-primary { @apply bg-ember text-white hover:bg-[#d96a14] hover:-translate-y-0.5 shadow-lg shadow-ember/30; }
+  .btn-ghost { @apply border border-white/60 text-white hover:bg-white hover:text-navy; }
+  .btn-outline { @apply border border-navy text-navy hover:bg-navy hover:text-white; }
+  .section { @apply py-16 md:py-24; }
+}

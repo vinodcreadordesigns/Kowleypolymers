@@ -1,0 +1,5 @@
+@keyframes spin-slow { to { transform:rotate(360deg); } }
+@keyframes fall { 0% { transform:translateY(-10px); opacity:0; } 15% { opacity:1; } 100% { transform:translateY(var(--d,260px)); opacity:0; } }
+.spin-slow { animation:spin-slow 60s linear infinite; transform-origin:center; }
+.fall { animation:fall var(--t,6s) linear infinite; animation-delay:var(--l,0s); }
+@media (prefers-reduced-motion: reduce) { .spin-slow, .fall { animation:none; } html { scroll-behavior:auto; } }
