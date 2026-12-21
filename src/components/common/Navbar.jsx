@@ -39,6 +39,9 @@ const itemVar = {
   show: { opacity: 1, x: 0, transition: { duration: 0.4, ease: 'easeOut' } },
 }
 
+const quickLink =
+  'flex min-h-[44px] flex-1 items-center justify-center gap-2 border border-white/30 py-3 font-bold text-white'
+
 export default function Navbar() {
   const scrolled = useScrolled()
   const { pathname } = useLocation()
@@ -71,10 +74,10 @@ export default function Navbar() {
     }
   }, [info, open])
 
-  // laptop/desktop size par aate hi mobile menu band
+  // screen size badalne par mobile menu / info panel band
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)')
-    const onChange = (e) => e.matches && setOpen(false)
+    const onChange = (e) => (e.matches ? setOpen(false) : setInfo(false))
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
   }, [])
@@ -140,6 +143,7 @@ export default function Navbar() {
                   onMouseLeave={() => setDd(false)}
                 >
                   <button
+                    type="button"
                     className={`flex items-center gap-1.5 whitespace-nowrap py-2 text-[13px] font-bold uppercase tracking-wide transition xl:text-sm ${
                       pathname.startsWith('/about')
                         ? 'text-ember'
@@ -238,22 +242,12 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Mobile + tablet: info icon + menu toggle */}
-          <div className="ml-auto flex items-center gap-2 lg:hidden">
+          {/* Mobile + tablet: sirf ek menu button */}
+          <div className="ml-auto flex items-center lg:hidden">
             <button
               type="button"
-              aria-label="Open company info"
-              onClick={() => {
-                setOpen(false)
-                setInfo(true)
-              }}
-              className="grid h-11 w-11 place-items-center bg-navy text-white"
-            >
-              <AlignRight size={20} />
-            </button>
-            <button
               className="grid h-11 w-11 place-items-center bg-ember text-white"
-              aria-label="Toggle menu"
+              aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen(!open)}
@@ -272,7 +266,7 @@ export default function Navbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-navy/10 bg-navy lg:hidden"
+            className="max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain border-t border-navy/10 bg-navy lg:hidden"
           >
             <ul className="wrap px-4 py-3 sm:px-6">
               {mobileItems.map((n, i) =>
@@ -281,6 +275,7 @@ export default function Navbar() {
                     <NavLink
                       to={n.to}
                       end={n.to === '/'}
+                      onClick={() => setOpen(false)}
                       className={({ isActive }) =>
                         `block border-b border-white/10 py-3.5 font-bold uppercase ${
                           n.sub ? 'pl-5 text-sm' : ''
@@ -302,27 +297,41 @@ export default function Navbar() {
             </ul>
 
             {/* Mobile menu ke neeche quick actions */}
-            <div className="wrap flex flex-col gap-3 px-4 pb-5 pt-2 sm:flex-row sm:px-6">
-              {SITE.phone && (
-                <a
-                  href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
-                  className="flex flex-1 items-center justify-center gap-2 border border-white/30 py-3 font-bold text-white"
-                >
-                  <Phone size={16} /> Call us
-                </a>
-              )}
+            <div className="wrap flex flex-col gap-3 px-4 pb-5 pt-2 sm:px-6">
               <Link
                 to="/contact"
-                className="btn btn-primary flex flex-1 items-center justify-center gap-2 font-bold"
+                onClick={() => setOpen(false)}
+                className="btn btn-primary flex min-h-[44px] items-center justify-center gap-2 font-bold"
               >
                 Get a quote <ArrowUpRight size={16} />
               </Link>
+              <div className="flex gap-3">
+                {SITE.phone && (
+                  <a
+                    href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
+                    className={quickLink}
+                  >
+                    <Phone size={16} /> Call
+                  </a>
+                )}
+                <a href={`mailto:${EMAILS[0]}`} className={quickLink}>
+                  <Mail size={16} /> Email
+                </a>
+                <a
+                  href={MAP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={quickLink}
+                >
+                  <MapPin size={16} /> Map
+                </a>
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Info side panel */}
+      {/* Info side panel (laptop / desktop) */}
       <AnimatePresence>
         {info && (
           <>
@@ -337,7 +346,7 @@ export default function Navbar() {
               className="fixed inset-0 z-[60] bg-navy/60 backdrop-blur-sm"
             />
 
-            {/* Panel: mobile full width, bade screen par max 640px */}
+            {/* Panel: max 640px */}
             <motion.aside
               key="panel"
               role="dialog"
@@ -464,6 +473,7 @@ export default function Navbar() {
                 </a>
                 <Link
                   to="/contact"
+                  onClick={() => setInfo(false)}
                   className="btn btn-primary inline-flex flex-1 items-center justify-center gap-2 font-bold"
                 >
                   Get a quote <ArrowUpRight size={16} />
